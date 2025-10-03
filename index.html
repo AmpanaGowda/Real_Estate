@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>HomeNest Realty — Find Your Next Home</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  /* ==== Light Theme (default) ==== */
+  :root{
+    --bg:#f6f8ff;         /* page background */
+    --surface:#ffffff;    /* cards / panels / modals */
+    --soft:#f2f6ff;       /* subtle surfaces */
+    --ink:#0e111a;        /* primary text */
+    --muted:#55607a;      /* secondary text */
+    --brand:#3b6fff;      /* primary accent */
+    --mint:#18b892;       /* secondary accent */
+    --accent:#b7791f;     /* sale badge accent */
+    --danger:#c53030;
+    --ok:#18794e;
+    --border:#e3e8f2;     /* light borders */
+    --shadow:0 8px 20px rgba(20,28,58,.08);
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--ink);
+    font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
+    background:
+      radial-gradient(1100px 600px at -10% -10%, rgba(59,111,255,.10), transparent 60%),
+      radial-gradient(800px 400px at 110% 0%, rgba(24,184,146,.08), transparent 55%),
+      var(--bg);
+  }
+  .container{max-width:1200px;margin:auto;padding:24px}
+
+  header{
+    position:sticky;top:0;z-index:100;backdrop-filter:blur(10px);
+    background:linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.7));
+    border-bottom:1px solid var(--border)
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:40px;height:40px;border-radius:11px;
+    background:linear-gradient(135deg,var(--brand),var(--mint));
+    box-shadow:inset 0 0 20px rgba(255,255,255,.7);
+    display:grid;place-items:center;font-weight:900;color:#0c1220
+  }
+  .brand h1{margin:0;font-size:18px}
+  .nav-actions{display:flex;align-items:center;gap:8px}
+
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#fff;border:1px solid var(--border);padding:10px 12px;border-radius:999px
+  }
+  .pill input{all:unset;color:var(--ink);width:240px}
+
+  .btn{
+    all:unset;cursor:pointer;color:#0f1320;font-weight:600;padding:10px 16px;border-radius:999px;
+    background:linear-gradient(135deg,var(--brand),#9bb9ff);box-shadow:var(--shadow)
+  }
+  .btn:focus{box-shadow:var(--shadow),0 0 0 .2rem rgba(59,111,255,.35)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--border);box-shadow:none}
+  .btn.small{padding:8px 10px;border-radius:12px;font-size:13px}
+  .btn.muted{background:#fff;color:var(--ink);border:1px solid var(--border);box-shadow:none}
+
+  .hero{display:grid;gap:18px;grid-template-columns:1.2fr .8fr;align-items:center;padding:36px 24px 10px}
+  .hero h2{font-size:34px;line-height:1.12;margin:0}
+  .hero p{color:var(--muted);margin:8px 0 12px}
+  .badge{
+    display:inline-flex;gap:8px;align-items:center;padding:8px 12px;
+    border:1px solid var(--border);border-radius:999px;background:#fff;color:var(--brand);font-weight:700
+  }
+  .hero-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)
+  }
+  .stat{
+    display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:10px 12px;
+    border-radius:14px;background:var(--soft);border:1px solid var(--border)
+  }
+  .spark{
+    height:60px;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#eef2ff,#f7f9ff);
+    border:1px solid var(--border);position:relative
+  }
+  .spark::after{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(to right, rgba(59,111,255,.22) 0 2px, transparent 2px 8px);
+    animation:move 6s linear infinite
+  }
+  @keyframes move{to{transform:translateX(-100%)}}
+
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+  .select,.toggle,.range{
+    background:#fff;border:1px solid var(--border);color:var(--ink);padding:10px 12px;border-radius:12px
+  }
+  .toggle{display:flex;align-items:center;gap:8px}
+  .range{display:flex;gap:10px;align-items:center}
+
+  .grid{display:grid;gap:16px;margin-top:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;
+    box-shadow:var(--shadow);display:flex;flex-direction:column
+  }
+  .cover{height:180px;background:#eef2ff;position:relative}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block;opacity:.98}
+  .badge-corner{
+    position:absolute;left:10px;top:10px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:#fff
+  }
+  .body{padding:14px}
+  .title{margin:0 0 4px;font-size:16px;font-weight:800}
+  .meta{color:var(--muted);font-size:13px}
+  .facts{display:flex;gap:10px;color:#33415e;font-size:12px;margin-top:8px;flex-wrap:wrap}
+  .price{font-weight:900;margin-top:8px}
+  .actions{display:flex;gap:8px;padding:12px 14px 14px;margin-top:auto}
+
+  /* Pagination */
+  .pager{display:flex;align-items:center;justify-content:space-between;margin-top:18px;gap:12px;flex-wrap:wrap}
+  .pages{display:flex;gap:6px;align-items:center}
+  .pagebtn{all:unset;cursor:pointer;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid var(--border);color:var(--ink)}
+  .pagebtn.active{background:linear-gradient(135deg,var(--brand),#9bb9ff);color:#0f1320}
+  .pageinfo{color:var(--muted);font-size:13px}
+
+  /* Favorites panel */
+  .panel{
+    position:fixed;right:18px;bottom:18px;z-index:50;background:var(--surface);border:1px solid var(--border);
+    border-radius:16px;width:340px;max-height:70vh;overflow:auto;box-shadow:var(--shadow)
+  }
+  .panel header{
+    position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--border);
+    padding:12px 14px;display:flex;justify-content:space-between;align-items:center
+  }
+  .panel .item{display:grid;grid-template-columns:64px 1fr auto;gap:10px;padding:10px 14px;align-items:center}
+  .panel img{width:64px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+  .panel .remove{all:unset;color:var(--danger);cursor:pointer;font-size:13px}
+
+  /* Modals */
+  .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(14,17,26,.35);z-index:80;padding:14px}
+  .modal.open{display:grid}
+  .modal-card{
+    width:min(880px,95vw);background:var(--surface);border:1px solid var(--border);
+    border-radius:16px;box-shadow:var(--shadow);overflow:hidden
+  }
+  .modal-header{display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid var(--border)}
+  .modal-body{display:grid;grid-template-columns:1.2fr .8fr}
+  .modal-body img{width:100%;height:100%;object-fit:cover;background:#eef2ff}
+  .modal-info{padding:14px}
+  .close{all:unset;color:var(--muted);cursor:pointer;font-weight:700}
+
+  footer{
+    margin-top:36px;border-top:1px solid var(--border);color:var(--muted);padding:18px 24px;text-align:center
+  }
+  @media (max-width:980px){.hero{grid-template-columns:1fr}.modal-body{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="brand">
+      <div class="logo">HN</div>
+      <div>
+        <h1>HomeNest Realty</h1>
+        <small style="color:var(--muted)">Find your next home — fast</small>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <label class="pill" title="Search homes">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8892aa" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="search" placeholder="City, neighborhood, title…" />
+      </label>
+      <button class="btn ghost" id="openFav">Favorites <span id="favCount" style="margin-left:6px;background:#fff;border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--brand);font-weight:700;">0</span></button>
+      <button class="btn" id="cta">Get Pre-Approved</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Hero -->
+  <section class="hero">
+    <div>
+      <span class="badge">New listings daily • Market pulse live</span>
+      <h2>Smart filters, beautiful cards, instant details — everything you need to house hunt in one page.</h2>
+      <p>Search by keywords, refine with type/rooms/status/price, sort results, page through listings, save favorites, and run quick mortgage or rent checks.</p>
+
+      <div class="controls" aria-label="Filters">
+        <select id="type" class="select" title="Type">
+          <option value="All">Type: All</option>
+          <option>Apartment</option><option>House</option><option>Villa</option><option>Studio</option>
+        </select>
+
+        <select id="beds" class="select" title="Bedrooms">
+          <option value="All">Bedrooms: All</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option>
+        </select>
+
+        <select id="status" class="select" title="Status">
+          <option value="All">Status: All</option>
+          <option>For Sale</option><option>For Rent</option>
+        </select>
+
+        <label class="range">Price:
+          <input id="min" class="select" type="number" placeholder="Min" style="width:90px">
+          <span>—</span>
+          <input id="max" class="select" type="number" placeholder="Max" style="width:90px">
+        </label>
+
+        <select id="sort" class="select" title="Sort">
+          <option value="newest">Sort: Newest</option>
+          <option value="price_asc">Price ↑</option>
+          <option value="price_desc">Price ↓</option>
+          <option value="area_desc">Area ↓</option>
+        </select>
+
+        <select id="pageSize" class="select" title="Page size">
+          <option>6</option><option selected>9</option><option>12</option><option>18</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <div class="stat">
+        <div style="width:12px;height:12px;background:var(--mint);border-radius:999px"></div>
+        <div>
+          <div style="color:var(--muted);font-size:13px">Avg. approval time</div>
+          <strong>24–48 hours</strong>
+        </div>
+      </div>
+      <div class="spark" style="margin-top:12px" aria-hidden="true"></div>
+      <p style="color:var(--muted);font-size:13px;margin:10px 2px 0">Market sparkline (decorative)</p>
+    </div>
+  </section>
+
+  <!-- Grid -->
+  <section>
+    <div id="grid" class="grid" aria-live="polite"></div>
+
+    <!-- Pagination -->
+    <div class="pager" id="pager">
+      <div class="pages" id="pageButtons"></div>
+      <div class="pageinfo" id="pageInfo"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Favorites Panel -->
+<aside class="panel" id="panel" hidden>
+  <header>
+    <strong>Favorites</strong>
+    <button class="btn small muted" id="clearFav">Clear All</button>
+  </header>
+  <div id="panelBody"></div>
+</aside>
+
+<!-- Details Modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="mTitle" style="margin:0"></h3>
+      <button class="close" id="mClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <img id="mImg" alt="">
+      <div class="modal-info">
+        <p id="mMeta" class="meta"></p>
+        <p id="mDesc" style="margin-top:8px"></p>
+
+        <div style="display:grid;gap:8px;margin-top:12px">
+          <div id="calcSale" style="display:none">
+            <strong>Mortgage quick estimate</strong>
+            <div style="display:grid;gap:8px;grid-template-columns:1fr 1fr">
+              <input id="dp" class="select" type="number" placeholder="Down payment ($)">
+              <input id="rate" class="select" type="number" placeholder="Rate % (annual)" step="0.01">
+              <input id="years" class="select" type="number" placeholder="Years (e.g., 30)">
+              <input id="tax" class="select" type="number" placeholder="Tax+HOA ($/mo)">
+            </div>
+            <button class="btn small" id="runMort" style="margin-top:6px">Estimate Payment</button>
+            <p id="mortOut" class="meta" style="margin-top:6px"></p>
+          </div>
+
+          <div id="calcRent" style="display:none">
+            <strong>Rent affordability</strong>
+            <div style="display:grid;gap:8px;grid-template-columns:1fr 1fr">
+              <input id="income" class="select" type="number" placeholder="Monthly income ($)">
+              <input id="other" class="select" type="number" placeholder="Other debts ($)">
+            </div>
+            <button class="btn small" id="runRent" style="margin-top:6px">Check Affordability</button>
+            <p id="rentOut" class="meta" style="margin-top:6px"></p>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0">
+
+        <form id="contactForm" style="display:grid;gap:10px">
+          <strong>Contact agent</strong>
+          <input class="select" id="cName" required placeholder="Your name">
+          <input class="select" id="cEmail" required type="email" placeholder="Email">
+          <textarea class="select" id="cMsg" rows="3" placeholder="Message (optional)"></textarea>
+          <button class="btn">Send inquiry</button>
+          <p id="cMsgOut" class="meta" style="display:none;color:var(--ok)">Message sent! We’ll reach out shortly.</p>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © <span id="year"></span> HomeNest Realty • Crafted for speed, clarity & delight.
+</footer>
+
+<script>
+  // ---------- Demo Data ----------
+  const HOMES = [
+    { id:1, title:"Modern Apartment in Midtown", city:"Austin", area:820, beds:2, baths:2, type:"Apartment", status:"For Rent", price:2200,   img:"https://images.unsplash.com/photo-1494526585095-c41746248156?q=80&w=1200&auto=format&fit=crop", desc:"Walkable midtown location with skyline views, floor-to-ceiling windows, and smart locks.", ts:20250918 },
+    { id:2, title:"Family House with Backyard",  city:"Dallas", area:2100,beds:4, baths:3, type:"House",     status:"For Sale", price:485000, img:"https://images.unsplash.com/photo-1560184897-ae75f418493e?q=80&w=1200&auto=format&fit=crop", desc:"Sunny family home on a quiet street. Recently updated kitchen and primary suite.", ts:20250910 },
+    { id:3, title:"Riverside Studio Loft",       city:"San Antonio", area:520,beds:1,baths:1,type:"Studio",  status:"For Rent", price:1450,  img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=1200&auto=format&fit=crop", desc:"Exposed brick, tall ceilings, and steps from cafes and riverwalk.", ts:20250922 },
+    { id:4, title:"Hill Country Villa",          city:"Austin", area:3150,beds:5,baths:4,type:"Villa",       status:"For Sale", price:1325000,img:"https://images.unsplash.com/photo-1564013799919-ab600027ffc6?q=80&w=1200&auto=format&fit=crop", desc:"Private villa with pool, outdoor kitchen, and panoramic sunset views.", ts:20250928 },
+    { id:5, title:"Cozy Suburban House",         city:"Plano",  area:1750,beds:3,baths:2,type:"House",       status:"For Sale", price:399000, img:"https://images.unsplash.com/photo-1599427303058-f04f17a537dc?q=80&w=1200&auto=format&fit=crop", desc:"Move-in ready with shaded yard, near top-rated schools and parks.", ts:20250830 },
+    { id:6, title:"Downtown Glass Apartment",    city:"Houston",area:960,beds:2,baths:2,type:"Apartment",    status:"For Rent", price:2600,  img:"https://images.unsplash.com/photo-1493666438817-866a91353ca9?q=80&w=1200&auto=format&fit=crop", desc:"Corner unit, wraparound windows, and rooftop gym access included.", ts:20250925 },
+    { id:7, title:"Renovated Historic Home",     city:"Fort Worth", area:2400,beds:4,baths:3,type:"House",   status:"For Sale", price:529000, img:"https://images.unsplash.com/photo-1565182999561-18d7f0b2bb03?q=80&w=1200&auto=format&fit=crop", desc:"Character home with original details, modern systems, and big porch.", ts:20250915 },
+    { id:8, title:"Town Lake View Condo",        city:"Austin", area:1100,beds:2,baths:2,type:"Apartment",   status:"For Rent", price:2800,  img:"https://images.unsplash.com/photo-1523217582562-09d0def993a6?q=80&w=1200&auto=format&fit=crop", desc:"South shore condo with water views and secure parking.", ts:20250926 },
+    { id:9, title:"Garden Courtyard Villa",      city:"San Marcos", area:2880,beds:4,baths:4,type:"Villa",   status:"For Sale", price:975000, img:"https://images.unsplash.com/photo-1545324418-689d9d41e09b?q=80&w=1200&auto=format&fit=crop", desc:"Lush courtyard, guest casita, and chef’s kitchen.", ts:20250920 },
+    { id:10,title:"University District Studio",  city:"Denton", area:540,beds:1,baths:1,type:"Studio",       status:"For Rent", price:1180,  img:"https://images.unsplash.com/photo-1519710164239-da123dc03ef4?q=80&w=1200&auto=format&fit=crop", desc:"Compact studio steps from campus and transit.", ts:20250912 },
+    { id:11,title:"Lakefront Contemporary",      city:"Austin", area:2800,beds:4,baths:3,type:"House",       status:"For Sale", price:1140000,img:"https://images.unsplash.com/photo-1502005229762-cf1b2da7c52f?q=80&w=1200&auto=format&fit=crop", desc:"Walls of glass with lake views, dock access, and designer finishes.", ts:20250921 },
+    { id:12,title:"Urban Micro-Apartment",       city:"Houston",area:390,beds:1,baths:1,type:"Apartment",    status:"For Rent", price:990,   img:"https://images.unsplash.com/photo-1460317442991-0ec209397118?q=80&w=1200&auto=format&fit=crop", desc:"Minimalist living near light rail — utilities included.", ts:20250905 }
+  ];
+
+  // ---------- State ----------
+  const state = {
+    q:"", type:"All", beds:"All", status:"All", priceMin:"", priceMax:"",
+    sort:"newest", page:1, pageSize:9, fav: loadFav()
+  };
+
+  // ---------- Elements ----------
+  const $grid = document.getElementById('grid');
+  const $search = document.getElementById('search');
+  const $type = document.getElementById('type');
+  const $beds = document.getElementById('beds');
+  const $status = document.getElementById('status');
+  const $min = document.getElementById('min');
+  const $max = document.getElementById('max');
+  const $sort = document.getElementById('sort');
+  const $pageSize = document.getElementById('pageSize');
+
+  const $pager = document.getElementById('pager');
+  const $pageButtons = document.getElementById('pageButtons');
+  const $pageInfo = document.getElementById('pageInfo');
+
+  const $panel = document.getElementById('panel');
+  const $openFav = document.getElementById('openFav');
+  const $clearFav = document.getElementById('clearFav');
+  const $panelBody = document.getElementById('panelBody');
+  const $favCount = document.getElementById('favCount');
+
+  const $modal = document.getElementById('modal');
+  const $mTitle = document.getElementById('mTitle');
+  const $mImg = document.getElementById('mImg');
+  const $mMeta = document.getElementById('mMeta');
+  const $mDesc = document.getElementById('mDesc');
+  const $mClose = document.getElementById('mClose');
+
+  const $dp = document.getElementById('dp');
+  const $rate = document.getElementById('rate');
+  const $years = document.getElementById('years');
+  const $tax = document.getElementById('tax');
+  const $runMort = document.getElementById('runMort');
+  const $mortOut = document.getElementById('mortOut');
+
+  const $income = document.getElementById('income');
+  const $other = document.getElementById('other');
+  const $runRent = document.getElementById('runRent');
+  const $rentOut = document.getElementById('rentOut');
+
+  const $contactForm = document.getElementById('contactForm');
+  const $cName = document.getElementById('cName');
+  const $cEmail = document.getElementById('cEmail');
+  const $cMsg = document.getElementById('cMsg');
+  const $cMsgOut = document.getElementById('cMsgOut');
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ---------- Favorites ----------
+  function loadFav(){ try{ return JSON.parse(localStorage.getItem('hn_fav')||'[]'); }catch{return []} }
+  function saveFav(){ localStorage.setItem('hn_fav', JSON.stringify(state.fav)); $favCount.textContent = state.fav.length; renderFavPanel(); }
+  function toggleFav(id){ state.fav = state.fav.includes(id) ? state.fav.filter(x=>x!==id) : [...state.fav,id]; saveFav(); }
+
+  function renderFavPanel(){
+    if(!state.fav.length){ $panelBody.innerHTML = `<div style="color:var(--muted);padding:14px">No favorites yet. Tap the ♡ on listings.</div>`; return; }
+    $panelBody.innerHTML = state.fav.map(id=>{
+      const h = HOMES.find(x=>x.id===id);
+      return `<div class="item">
+        <img src="${h.img}" alt="">
+        <div>
+          <div style="font-weight:800">${esc(h.title)}</div>
+          <div class="meta">${esc(h.city)} • ${h.beds} bd • ${h.baths} ba</div>
+        </div>
+        <button class="remove" data-remove="${h.id}">Remove</button>
+      </div>`;
+    }).join('');
+  }
+
+  // ---------- Rendering ----------
+  function esc(s){ return s.toString().replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+  function matchesFilters(h){
+    if(state.type!=="All" && h.type!==state.type) return false;
+    if(state.beds!=="All"){
+      if(state.beds==="5+") { if(h.beds<5) return false; }
+      else if(h.beds !== Number(state.beds)) return false;
+    }
+    if(state.status!=="All" && h.status!==state.status) return false;
+    if(state.priceMin && h.price < Number(state.priceMin)) return false;
+    if(state.priceMax && h.price > Number(state.priceMax)) return false;
+
+    const q = state.q.toLowerCase();
+    if(q && !(h.title+h.city+h.desc+h.type+h.status).toLowerCase().includes(q)) return false;
+    return true;
+  }
+
+  function sortHomes(a,b){
+    if(state.sort==="price_asc") return a.price - b.price;
+    if(state.sort==="price_desc") return b.price - a.price;
+    if(state.sort==="area_desc") return b.area - a.area;
+    return b.ts - a.ts; // newest
+  }
+
+  function paginate(list){
+    const start = (state.page-1)*state.pageSize;
+    return list.slice(start, start+state.pageSize);
+  }
+
+  function buildPager(total){
+    const pages = Math.max(1, Math.ceil(total/state.pageSize));
+    if(state.page > pages) state.page = pages;
+
+    const buttons = [];
+    const maxButtons = 7;
+    let start = Math.max(1, state.page - Math.floor(maxButtons/2));
+    let end = Math.min(pages, start + maxButtons - 1);
+    if(end - start + 1 < maxButtons) start = Math.max(1, end - maxButtons + 1);
+
+    buttons.push(`<button class="pagebtn" data-goto="${Math.max(1,state.page-1)}">‹ Prev</button>`);
+    for(let p=start;p<=end;p++){
+      buttons.push(`<button class="pagebtn ${p===state.page?'active':''}" data-goto="${p}">${p}</button>`);
+    }
+    buttons.push(`<button class="pagebtn" data-goto="${Math.min(pages,state.page+1)}">Next ›</button>`);
+
+    $pageButtons.innerHTML = buttons.join('');
+    const from = (state.page-1)*state.pageSize+1;
+    const to = Math.min(state.page*state.pageSize, total);
+    $pageInfo.textContent = total ? `${from}–${to} of ${total} listings` : 'No results';
+    $pager.style.display = total > state.pageSize ? 'flex' : 'none';
+  }
+
+  function render(){
+    const items = HOMES.filter(matchesFilters).sort(sortHomes);
+    buildPager(items.length);
+    const pageItems = paginate(items);
+
+    $grid.innerHTML = pageItems.map(h => `
+      <article class="card">
+        <div class="cover">
+          <img src="${h.img}" alt="Photo of ${esc(h.title)}">
+          <span class="badge-corner" style="color:${h.status==='For Sale'?'var(--accent)':'var(--mint)'}">${h.status}</span>
+        </div>
+        <div class="body">
+          <h3 class="title">${esc(h.title)}</h3>
+          <div class="meta">${esc(h.city)} • ${h.type}</div>
+          <div class="facts">
+            <span>🛏 ${h.beds} bd</span>
+            <span>🛁 ${h.baths} ba</span>
+            <span>📐 ${h.area} sqft</span>
+          </div>
+          <div class="price">${h.status==='For Sale' ? `$${h.price.toLocaleString()}` : `$${h.price.toLocaleString()}/mo`}</div>
+        </div>
+        <div class="actions">
+          <button class="btn small" data-open="${h.id}">Details</button>
+          <button class="btn small muted" data-fav="${h.id}">${state.fav.includes(h.id) ? '♡ Saved' : '♡ Save'}</button>
+        </div>
+      </article>
+    `).join('');
+
+    document.title = `HomeNest Realty — ${items.length} listings`;
+  }
+
+  // ---------- Details Modal + Calculators ----------
+  let currentHome = null;
+  function openModal(id){
+    const h = HOMES.find(x=>x.id===id);
+    currentHome = h;
+    $mTitle.textContent = h.title;
+    $mImg.src = h.img; $mImg.alt = `Photo of ${h.title}`;
+    $mMeta.textContent = `${h.city} • ${h.type} • ${h.beds} bd • ${h.baths} ba • ${h.area} sqft`;
+    $mDesc.textContent = h.desc;
+
+    document.getElementById('calcSale').style.display = h.status==='For Sale' ? 'block' : 'none';
+    document.getElementById('calcRent').style.display = h.status==='For Rent' ? 'block' : 'none';
+    $mortOut.textContent = ''; $rentOut.textContent='';
+    $cMsgOut.style.display='none';
+    $modal.classList.add('open');
+  }
+
+  function pmt(rate, nper, pv){ // monthly payment helper
+    if(rate===0) return -(pv/nper);
+    const r = rate, v = Math.pow(1+r, nper);
+    return -(pv*r*v/(v-1));
+  }
+
+  document.getElementById('runMort').addEventListener('click', ()=>{
+    if(!currentHome) return;
+    const price = currentHome.price;
+    const dp = Number($dp.value||0);
+    const rate = Number($rate.value||6.5)/100/12;
+    const years = Number($years.value||30);
+    const tax = Number($tax.value||0);
+    const principal = Math.max(0, price - dp);
+    const payment = -pmt(rate, years*12, principal);
+    const total = Math.round(payment + tax);
+    $mortOut.textContent = `Est. monthly: $${total.toLocaleString()} (P&I $${Math.round(payment).toLocaleString()} + extras $${Math.round(tax).toLocaleString()})`;
+  });
+
+  document.getElementById('runRent').addEventListener('click', ()=>{
+    if(!currentHome) return;
+    const rent = currentHome.price;
+    const income = Number($income.value||0);
+    const debts = Number($other.value||0);
+    const ratio = ((rent+debts)/(income||1))*100;
+    $rentOut.textContent = ratio>30
+      ? `Warning: ${ratio.toFixed(1)}% of income — typically high (aim ≤ 30%).`
+      : `Good: ${ratio.toFixed(1)}% of income — within typical affordability.`;
+  });
+
+  $contactForm.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    if(!$cName.value || !$cEmail.value) return;
+    $cMsgOut.style.display='block';
+    setTimeout(()=>{$cMsgOut.style.display='none'; $cName.value=$cEmail.value=$cMsg.value='';}, 2200);
+  });
+
+  // ---------- Init ----------
+  render(); saveFav();
+
+  // ---------- Events ----------
+  $search.addEventListener('input', e=>{ state.q=e.target.value; state.page=1; render(); });
+  $type.addEventListener('change', e=>{ state.type=e.target.value; state.page=1; render(); });
+  $beds.addEventListener('change', e=>{ state.beds=e.target.value; state.page=1; render(); });
+  $status.addEventListener('change', e=>{ state.status=e.target.value; state.page=1; render(); });
+  $min.addEventListener('input', e=>{ state.priceMin=e.target.value; state.page=1; render(); });
+  $max.addEventListener('input', e=>{ state.priceMax=e.target.value; state.page=1; render(); });
+  $sort.addEventListener('change', e=>{ state.sort=e.target.value; state.page=1; render(); });
+  $pageSize.addEventListener('change', e=>{ state.pageSize=Number(e.target.value); state.page=1; render(); });
+
+  $pageButtons.addEventListener('click', e=>{ const p=e.target.dataset.goto; if(!p) return; state.page=Number(p); render(); });
+
+  $grid.addEventListener('click', e=>{
+    const openId = e.target.closest('button')?.dataset.open;
+    const favId = e.target.closest('button')?.dataset.fav;
+    if(openId){ openModal(Number(openId)); }
+    if(favId){ toggleFav(Number(favId)); render(); }
+  });
+
+  $openFav.addEventListener('click', ()=>{ $panel.hidden = !$panel.hidden; renderFavPanel(); });
+  $panel.addEventListener('click', e=>{ const id=e.target.dataset.remove; if(id){ toggleFav(Number(id)); render(); } });
+  $clearFav.addEventListener('click', ()=>{ state.fav = []; saveFav(); render(); });
+
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') $modal.classList.remove('open'); });
+  $mClose.addEventListener('click', ()=> $modal.classList.remove('open'));
+  $modal.addEventListener('click', e=>{ if(e.target === $modal) $modal.classList.remove('open'); });
+</script>
+</body>
+</html>
